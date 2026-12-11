@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>공주들의 공부방</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap');
+  :root { --ink:#4a3b52; --sub:#9a86a6; --pink:#d6548f; --purple:#a66be0; --gold:#e8b84a; --line:#f6d6e8; --card:#ffffff; --danger:#d93c4a; }
+  * { box-sizing: border-box; }
+  body { margin:0; color:var(--ink); line-height:1.65; min-height:100vh;
+         background: linear-gradient(160deg, #fff0f6 0%, #f4e9ff 55%, #e9f0ff 100%) fixed;
+         font-family: 'Gowun Dodum', -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
+  h1, h2, h3 { font-family: 'Jua', 'Gowun Dodum', sans-serif; font-weight:400; }
+  h1 { font-size:22px; margin:0; color:var(--pink); }
+  h2 { font-size:18px; margin:0 0 12px; color:var(--purple); }
+  h3 { font-size:18px; margin:0 0 4px; color:var(--ink); }
+  .top { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:12px 20px;
+         background:rgba(255,255,255,.82); backdrop-filter: blur(8px);
+         border-bottom:2px solid var(--gold); position:sticky; top:0; z-index:2; }
+  .who { display:flex; align-items:center; gap:10px; font-size:14px; color:var(--sub); }
+  .authwrap { max-width:720px; margin:0 auto; padding:20px 16px 60px; }
+  .authwrap { padding-top:48px; }
+  .card { background:var(--card); border:2px solid var(--line); border-radius:22px; padding:18px;
+          margin-bottom:16px; box-shadow:0 6px 18px rgba(214,84,143,.10); }
+  form { display:flex; flex-direction:column; gap:10px; }
+  label { font-size:13px; color:var(--sub); display:flex; flex-direction:column; gap:4px; }
+  input, textarea { font:inherit; padding:10px 14px; border:2px solid var(--line); border-radius:14px; background:#fffafd; color:var(--ink); }
+  input:focus, textarea:focus { outline:3px solid #f3b9d6; outline-offset:0; border-color:var(--pink); }
+  textarea { resize:vertical; }
+  button { font:inherit; cursor:pointer; padding:9px 18px; border-radius:999px; border:2px solid transparent;
+           background:linear-gradient(135deg, var(--pink), var(--purple)); color:#fff;
+           box-shadow:0 3px 8px rgba(166,107,224,.25); transition: transform .12s ease; }
+  button:hover:not(:disabled) { transform: translateY(-1px); }
+  button:disabled { opacity:.5; cursor:default; }
+  button.ghost { background:#fff; color:var(--pink); border-color:var(--pink); box-shadow:none; }
+  button.danger { background:#fff; color:var(--danger); border-color:var(--danger); box-shadow:none; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; }
+  .tabs { display:flex; gap:6px; margin-bottom:14px; }
+  .tabs button { flex:1; }
+  .meta { font-size:13px; color:var(--sub); margin-bottom:8px; }
+  .body { white-space:pre-wrap; word-break:break-word; }
+  .msg { padding:10px 14px; border-radius:14px; font-size:14px; }
+  .msg.err { background:#fde8ec; color:#9b1c2f; } .msg.ok { background:#eaf7ee; color:#1b6b3a; }
+  .empty { color:var(--sub); text-align:center; padding:24px 0; }
+  .hint { font-size:12px; color:var(--sub); }
+  select { font:inherit; padding:10px 14px; border:2px solid var(--line); border-radius:14px; background:#fffafd; color:var(--ink); }
+  select:focus { outline:3px solid #f3b9d6; border-color:var(--pink); }
+  .brand { display:flex; align-items:center; gap:10px; }
+  .menubtn { display:none; padding:6px 12px; font-size:14px; }
+  .layout { display:grid; grid-template-columns:290px minmax(0,1fr); gap:22px; max-width:1280px; margin:0 auto; padding:20px 20px 60px; align-items:start; }
+  .side { position:sticky; top:76px; max-height:calc(100vh - 96px); overflow:auto; background:rgba(255,255,255,.9);
+          border:2px solid var(--line); border-radius:22px; padding:14px; box-shadow:0 6px 18px rgba(214,84,143,.10); }
+  .introcard { display:flex; gap:10px; align-items:center; background:linear-gradient(135deg,#fff0f6,#f4e9ff); border-radius:16px; padding:12px; margin-bottom:8px; }
+  .introcard .logo { font-size:30px; }
+  .introcard b { font-family:'Jua','Gowun Dodum',sans-serif; font-weight:400; font-size:17px; color:var(--pink); }
+  .treehead { font-size:12px; color:var(--sub); margin:14px 12px 4px; letter-spacing:.02em; }
+  .treeitem { width:100%; display:flex; justify-content:space-between; align-items:center; gap:8px; text-align:left;
+              background:transparent; color:var(--ink); border:0; border-radius:12px; padding:8px 12px; box-shadow:none; }
+  .treeitem:hover:not(:disabled) { transform:none; background:#fff0f8; }
+  .treeitem.sub { padding-left:28px; font-size:14px; color:#6d5a77; }
+  .treeitem.on { background:#ffe3f1; color:var(--pink); font-weight:700; }
+  .count { color:var(--sub); font-size:13px; font-weight:400; }
+  .newdot { display:inline-block; background:#ff4d6d; color:#fff; border-radius:50%; width:16px; height:16px; font-size:10px; line-height:16px; text-align:center; margin-left:6px; vertical-align:middle; font-weight:700; }
+  .datescroll { max-height:34vh; overflow:auto; }
+  .contenthead { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:14px; }
+  .contenthead h2 { margin:0; font-size:20px; }
+  .contenthead input { min-width:190px; padding:8px 14px; }
+  .cardgrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(310px,1fr)); gap:14px; }
+  .cardgrid .card { margin-bottom:0; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .dategroup { margin-bottom:10px; }
+  .datehead { font-size:17px; color:var(--purple); margin:6px 0 12px; padding-bottom:6px; border-bottom:2px dashed var(--line); }
+  .badge { display:inline-block; font-size:12px; padding:2px 10px; border-radius:999px; white-space:nowrap; }
+  .badge.instructor { background:#fff1c9; color:#8a6100; border:1px solid var(--gold); }
+  .badge.student { background:#efe4ff; color:#6b3fb0; border:1px solid #cdb2f2; }
+  .filebox { background:#fff7fb; border:1px dashed var(--line); border-radius:12px; padding:8px 12px; margin:8px 0; font-size:14px; word-break:break-all; }
+  .dropzone { border:2px dashed var(--line); border-radius:16px; padding:12px; background:#fffafd; }
+  .dropzone.over { border-color:var(--pink); background:#fff0f8; }
+  [hidden] { display:none !important; }
+  @media (max-width:880px) {
+    .layout { grid-template-columns:1fr; padding:14px 12px 60px; }
+    .menubtn { display:inline-block; }
+    .side { display:none; position:static; max-height:none; }
+    .side.open { display:block; }
+    .grid2 { grid-template-columns:1fr; }
+    .cardgrid { grid-template-columns:1fr; }
+    .who span { display:none; }
+    .top { padding:10px 12px; }
+    .top h1 { font-size:17px; white-space:nowrap; }
+    .top button { white-space:nowrap; padding:6px 12px; font-size:13px; }
+    .brand { gap:8px; }
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// 프로젝트 URL + publishable(공개용) 키. 브라우저에 넣어도 되는 값이야.
+// sb_secret_ 로 시작하는 키나 DB 비밀번호는 절대 여기에 넣으면 안 돼.
+const SUPABASE_URL = 'https://foufkengabamvqkufogd.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_ATPrALKeaTj8WeWWB08yJg_HnULprzG';
+
+const BUCKET = 'materials';
+const MAX_MB = 50; // Supabase 무료 플랜의 파일 하나당 최대 한도
+const ALLOWED_EXT = ['pdf', 'ppt', 'pptx', 'doc', 'docx', 'xls', 'xlsx', 'csv', 'txt', 'md', 'ipynb', 'py', 'zip', 'png', 'jpg', 'jpeg', 'hwp', 'hwpx'];
+const NEW_HOURS = 72; // 이 시간 안에 올라온 글·자료에는 N 표시
+
+const $app = document.getElementById('app');
+const $ = (sel) => document.querySelector(sel);
+
+// 화면 조각을 만드는 작은 도구. 글자는 항상 "텍스트"로만 넣어서 남이 쓴 글이 코드로 실행되지 않게 함.
+function h(tag, attrs = {}, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v === false || v == null) continue;
+    if (k === 'class') el.className = v;
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v);
+  }
+  for (const kid of kids.flat()) {
+    if (kid === null || kid === undefined || kid === false) continue;
+    el.append(kid);
+  }
+  return el;
+}
+
+let db = null;
+let user = null;
+let profile = null;
+let posts = [];
+let materials = [];
+let memberCount = null;
+let editingId = null;
+let authMode = 'login';
+let notice = null; // { type: 'err' | 'ok', text }
+// 지금 보고 있는 곳: { kind: 'materials', source: 'all'|'instructor'|'student', date: 'YYYY-MM-DD'|null } 또는 { kind: 'posts' }
+let view = { kind: 'materials', source: 'all', date: null };
+
+// ---------- 작은 도우미들 ----------
+function todayStr() {
+  const d = new Date(); const p = (n) => String(n).padStart(2, '0');
+  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+}
+function fmtDate(key) { // '2026-12-11' -> '2026년 12월 11일 (금)'
+  return new Date(key + 'T00:00:00').toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'short' });
+}
+function fmtShort(key) { // -> '12월 11일 (금)'
+  return new Date(key + 'T00:00:00').toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'short' });
+}
+function fmtMonth(key) { // -> '2026년 12월'
+  const d = new Date(key + 'T00:00:00');
+  return d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월';
+}
+function fmtSize(n) {
+  if (n < 1024) return n + ' B';
+  if (n < 1024 * 1024) return (n / 1024).toFixed(0) + ' KB';
+  return (n / 1024 / 1024).toFixed(1) + ' MB';
+}
+function randomId() {
+  return (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2);
+}
+function isNew(iso) { return Date.now() - new Date(iso).getTime() < NEW_HOURS * 3600 * 1000; }
+function newDot() { return h('span', { class: 'newdot' }, 'N'); }
+
+// ---------- 시작 ----------
+function start() {
+  if (SUPABASE_URL.startsWith('YOUR_') || SUPABASE_ANON_KEY.startsWith('YOUR_')) {
+    $app.replaceChildren(h('div', { class: 'authwrap' },
+      h('div', { class: 'card' },
+        h('h2', {}, '설정이 필요해'),
+        h('p', {}, 'index.html 위쪽의 SUPABASE_URL 과 SUPABASE_ANON_KEY 를 네 프로젝트 값으로 바꿔줘.'))));
+    return;
+  }
+  db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    auth: { persistSession: true, autoRefreshToken: true } // 한 번 로그인하면 브라우저에 저장해서 계속 유지
+  });
+
+  // 로그인 상태가 바뀔 때마다 호출됨. (콜백 안에서 바로 await 하지 않고 setTimeout 으로 한 박자 늦춤)
+  let started = false;
+  db.auth.onAuthStateChange((_event, session) => {
+    started = true;
+    user = session ? session.user : null;
+    setTimeout(refresh, 0);
+  });
+  // 혹시 위 콜백이 첫 화면을 못 그렸을 때를 대비한 안전장치
+  db.auth.getSession().then(({ data }) => {
+    if (started) return;
+    started = true;
+    user = data.session ? data.session.user : null;
+    refresh();
+  });
+}
+
+async function refresh() {
+  if (!user) { profile = null; posts = []; materials = []; memberCount = null; editingId = null; renderAuth(); return; }
+  const { data } = await db.from('profiles').select('nickname').eq('id', user.id).maybeSingle();
+  profile = data;
+  renderApp();
+  await Promise.all([loadMaterials(), loadPosts(), loadMemberCount()]);
+}
+
+// ---------- 로그인 / 가입 화면 ----------
+function renderAuth() {
+  const isSignup = authMode === 'signup';
+  const form = h('form', { onsubmit: submitAuth },
+    h('label', {}, '이메일', h('input', { id: 'email', type: 'email', required: 'required', autocomplete: 'email' })),
+    h('label', {}, '비밀번호 (6자 이상)', h('input', { id: 'password', type: 'password', required: 'required', minlength: '6',
+      autocomplete: isSignup ? 'new-password' : 'current-password' })),
+    isSignup && h('label', {}, '닉네임', h('input', { id: 'nickname', maxlength: '20', required: 'required' })),
+    isSignup && h('label', {}, '초대 코드', h('input', { id: 'invite', required: 'required', autocomplete: 'off' }),
+      h('span', { class: 'hint' }, '같은 반 사람에게 받은 코드를 넣어줘')),
+    h('button', { type: 'submit', id: 'authBtn' }, isSignup ? '가입하기' : '로그인'));
+
+  $app.replaceChildren(h('div', { class: 'authwrap' },
+    h('h1', { style: 'text-align:center;margin-bottom:16px;font-size:26px' }, '👑 공주들의 공부방'),
+    h('div', { class: 'card' },
+      h('div', { class: 'tabs' },
+        h('button', { class: isSignup ? 'ghost' : '', type: 'button', onclick: () => switchMode('login') }, '로그인'),
+        h('button', { class: isSignup ? '' : 'ghost', type: 'button', onclick: () => switchMode('signup') }, '가입')),
+      notice && h('div', { class: 'msg ' + notice.type, style: 'margin-bottom:10px' }, notice.text),
+      form)));
+}
+
+function switchMode(mode) { authMode = mode; notice = null; renderAuth(); }
+
+async function submitAuth(e) {
+  e.preventDefault();
+  const btn = $('#authBtn'); btn.disabled = true;
+  const email = $('#email').value.trim();
+  const password = $('#password').value;
+  notice = null;
+
+  if (authMode === 'login') {
+    const { error } = await db.auth.signInWithPassword({ email, password });
+    if (error) { notice = { type: 'err', text: '로그인 실패: 이메일이나 비밀번호를 확인해줘. (' + error.message + ')' }; renderAuth(); }
+    return; // 성공하면 onAuthStateChange 가 화면을 바꿔줌
+  }
+
+  const nickname = $('#nickname').value.trim();
+  const invite_code = $('#invite').value.trim();
+  const { data, error } = await db.auth.signUp({ email, password, options: { data: { nickname, invite_code } } });
+  if (error) {
+    notice = { type: 'err', text: '가입 실패: 초대 코드·닉네임·비밀번호를 확인해줘. (' + error.message + ')' };
+    renderAuth();
+  } else if (!data.session) {
+    authMode = 'login';
+    notice = { type: 'ok', text: '가입 요청 완료! 이메일 인증이 켜져 있으면 메일의 링크를 누른 뒤 로그인해줘.' };
+    renderAuth();
+  }
+}
+
+async function logout() { await db.auth.signOut(); }
+
+// ---------- 공통 틀: 윗줄 + 왼쪽 목록 + 오른쪽 내용 ----------
+function renderApp() {
+  $app.replaceChildren(
+    h('header', { class: 'top' },
+      h('div', { class: 'brand' },
+        h('button', { class: 'ghost menubtn', type: 'button', onclick: () => $('#side').classList.toggle('open') }, '☰ 목록'),
+        h('h1', {}, '👑 공주들의 공부방')),
+      h('div', { class: 'who' },
+        h('span', {}, ((profile && profile.nickname) || user.email) + ' 님'),
+        h('button', { class: 'ghost', type: 'button', onclick: logout }, '로그아웃'))),
+    h('div', { class: 'layout' },
+      h('aside', { class: 'side', id: 'side' }),
+      h('main', { id: 'view' })));
+  renderSide();
+  renderContent();
+}
+
+function go(next) {
+  view = next;
+  editingId = null;
+  $('#side').classList.remove('open'); // 모바일에서는 고르면 목록이 닫혀
+  renderSide();
+  renderContent();
+}
+
+function renderContent() {
+  if (view.kind === 'posts') renderPostsView(); else renderMaterialsView();
+}
+
+function togglePanel(id) {
+  const p = $('#' + id);
+  p.hidden = !p.hidden;
+}
+
+// ---------- 왼쪽 목록 (카테고리 + 날짜별, 글 수와 N 표시) ----------
+function renderSide() {
+  const side = $('#side');
+  if (!side) return;
+  const ins = materials.filter((m) => m.source === 'instructor');
+  const stu = materials.filter((m) => m.source === 'student');
+  const matOn = (src, date) => view.kind === 'materials' && view.source === src && view.date === date;
+
+  const row = (label, count, on, onclick, opts = {}) =>
+    h('button', { type: 'button', class: 'treeitem' + (opts.sub ? ' sub' : '') + (on ? ' on' : ''), onclick },
+      h('span', {}, label, opts.fresh && newDot()),
+      h('span', { class: 'count' }, String(count)));
+
+  const byDate = new Map(); // 날짜 -> 자료들 (최신 날짜순으로 이미 불러왔어)
+  for (const m of materials) {
+    if (!byDate.has(m.class_date)) byDate.set(m.class_date, []);
+    byDate.get(m.class_date).push(m);
+  }
+  const dateRows = [];
+  let lastMonth = null;
+  for (const [date, list] of byDate) {
+    const mon = fmtMonth(date);
+    if (mon !== lastMonth) { dateRows.push(h('div', { class: 'treehead' }, mon)); lastMonth = mon; }
+    dateRows.push(row(fmtShort(date), list.length, matOn('all', date),
+      () => go({ kind: 'materials', source: 'all', date }), { sub: true, fresh: list.some((m) => isNew(m.created_at)) }));
+  }
+
+  side.replaceChildren(
+    h('div', { class: 'introcard' },
+      h('div', { class: 'logo' }, '👑'),
+      h('div', {},
+        h('b', {}, '공주들의 공부방'),
+        h('div', { class: 'hint' }, '같은 반 친구들과 수업 자료를 모으고 이야기하는 곳'),
+        memberCount != null && h('div', { class: 'hint' }, '함께하는 공주 ' + memberCount + '명'))),
+    h('div', { class: 'treehead' }, '카테고리'),
+    row('📚 수업 자료 전체', materials.length, matOn('all', null),
+      () => go({ kind: 'materials', source: 'all', date: null }), { fresh: materials.some((m) => isNew(m.created_at)) }),
+    row('강사님 자료', ins.length, matOn('instructor', null),
+      () => go({ kind: 'materials', source: 'instructor', date: null }), { sub: true, fresh: ins.some((m) => isNew(m.created_at)) }),
+    row('학생 정리', stu.length, matOn('student', null),
+      () => go({ kind: 'materials', source: 'student', date: null }), { sub: true, fresh: stu.some((m) => isNew(m.created_at)) }),
+    row('💬 게시판', posts.length, view.kind === 'posts',
+      () => go({ kind: 'posts' }), { fresh: posts.some((p) => isNew(p.created_at)) }),
+    h('div', { class: 'treehead' }, '날짜별 수업 자료'),
+    h('div', { class: 'datescroll' },
+      dateRows.length ? dateRows : h('div', { class: 'hint', style: 'padding:6px 12px' }, '아직 자료가 없어')));
+}
+
+// ====================================================
+//  수업 자료 (날짜별 자료실)
+// ====================================================
+function titleOf() {
+  if (view.date) return '📅 ' + fmtDate(view.date);
+  if (view.source === 'instructor') return '📚 강사님 자료';
+  if (view.source === 'student') return '📚 학생 정리';
+  return '📚 수업 자료 전체';
+}
+
+function renderMaterialsView() {
+  $('#view').replaceChildren(
+    h('div', { class: 'contenthead' },
+      h('h2', { id: 'mtitle' }, titleOf()),
+      h('div', { class: 'row' },
+        h('input', { id: 'mSearch', placeholder: '제목·파일명 검색', oninput: renderMaterialList }),
+        h('button', { type: 'button', onclick: () => togglePanel('uploadPanel') }, '＋ 자료 올리기'))),
+    h('section', { class: 'card', id: 'uploadPanel', hidden: 'hidden' },
+      h('h2', {}, '자료 올리기'),
+      h('form', { onsubmit: uploadMaterial },
+        h('div', { class: 'grid2' },
+          h('label', {}, '수업 날짜', h('input', { id: 'mDate', type: 'date', required: 'required', value: view.date || todayStr() })),
+          h('label', {}, '구분', h('select', { id: 'mSource' },
+            h('option', { value: 'instructor' }, '강사님 자료'),
+            h('option', { value: 'student' }, '내가 정리한 자료')))),
+        h('input', { id: 'mTitle', placeholder: '제목 (비우면 파일 이름이 제목이 돼)', maxlength: '100' }),
+        h('textarea', { id: 'mDesc', placeholder: '설명 (선택, 올리는 모든 파일에 같이 붙어)', rows: '2', maxlength: '500' }),
+        h('div', { class: 'dropzone', id: 'dropzone', ondragover: dzOver, ondragleave: dzLeave, ondrop: dzDrop },
+          h('label', {}, '파일 (여러 개 선택하거나 여기로 끌어다 놓기 · 하나당 최대 ' + MAX_MB + 'MB)',
+            h('input', { id: 'mFile', type: 'file', multiple: 'multiple', required: 'required', onchange: showPicked,
+              accept: ALLOWED_EXT.map((x) => '.' + x).join(',') })),
+          h('div', { class: 'hint', id: 'pickedInfo' })),
+        h('span', { class: 'hint' }, '올릴 수 있는 형식: ' + ALLOWED_EXT.join(', ')),
+        h('div', { class: 'row' },
+          h('button', { type: 'submit', id: 'mBtn' }, '올리기'),
+          h('button', { type: 'button', class: 'ghost', onclick: () => togglePanel('uploadPanel') }, '닫기')))),
+    h('div', { id: 'mlist' }));
+  renderMaterialList();
+}
+
+async function loadMaterials() {
+  const { data, error } = await db.from('materials')
+    .select('id, class_date, source, title, description, file_path, file_name, file_size, created_at, user_id, profiles(nickname)')
+    .order('class_date', { ascending: false }).order('created_at', { ascending: false }).limit(500);
+  if (error) { alert('자료 목록을 불러오지 못했어: ' + error.message); return; }
+  materials = data || [];
+  renderSide();
+  renderMaterialList();
+}
+
+async function loadMemberCount() {
+  const { count, error } = await db.from('profiles').select('id', { count: 'exact', head: true });
+  if (!error && count != null) { memberCount = count; renderSide(); }
+}
+
+function renderMaterialList() {
+  const box = $('#mlist');
+  if (!box || view.kind !== 'materials') return;
+  const q = ($('#mSearch') ? $('#mSearch').value : '').trim().toLowerCase();
+  const items = materials.filter((m) =>
+    (view.source === 'all' || m.source === view.source) &&
+    (!view.date || m.class_date === view.date) &&
+    (!q || (m.title + ' ' + m.file_name + ' ' + (m.description || '')).toLowerCase().includes(q)));
+  const title = $('#mtitle');
+  if (title) title.textContent = titleOf() + ' (' + items.length + ')';
+  if (!items.length) {
+    box.replaceChildren(h('div', { class: 'empty' }, materials.length ? '조건에 맞는 자료가 없어.' : '아직 올라온 자료가 없어. 첫 자료를 올려봐! ✨'));
+    return;
+  }
+  const groups = new Map();
+  for (const m of items) {
+    if (!groups.has(m.class_date)) groups.set(m.class_date, []);
+    groups.get(m.class_date).push(m);
+  }
+  box.replaceChildren(...[...groups.entries()].map(([date, list]) =>
+    h('div', { class: 'dategroup' },
+      h('h3', { class: 'datehead' }, '📅 ' + fmtDate(date) + ' · ' + list.length + '개'),
+      h('div', { class: 'cardgrid' }, ...list.map(materialCard)))));
+}
+
+function materialCard(m) {
+  const mine = user && m.user_id === user.id;
+  const who = (m.profiles && m.profiles.nickname) || '알 수 없음';
+  return h('article', { class: 'card' },
+    h('div', { class: 'row', style: 'align-items:center;margin-bottom:4px' },
+      h('span', { class: 'badge ' + m.source }, m.source === 'instructor' ? '강사님 자료' : '학생 정리'),
+      h('h3', { style: 'margin:0' }, m.title, isNew(m.created_at) && newDot())),
+    m.description && h('div', { class: 'body', style: 'margin:6px 0' }, m.description),
+    h('div', { class: 'filebox' }, '📎 ' + m.file_name + ' (' + fmtSize(m.file_size) + ')'),
+    h('div', { class: 'meta' }, who + ' · ' + new Date(m.created_at).toLocaleString('ko-KR')),
+    h('div', { class: 'row' },
+      h('button', { type: 'button', onclick: () => downloadMaterial(m) }, '다운로드'),
+      mine && h('button', { class: 'danger', type: 'button', onclick: () => removeMaterial(m) }, '삭제')));
+}
+
+function dzOver(e) { e.preventDefault(); $('#dropzone').classList.add('over'); }
+function dzLeave() { $('#dropzone').classList.remove('over'); }
+function dzDrop(e) {
+  e.preventDefault();
+  $('#dropzone').classList.remove('over');
+  if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+    $('#mFile').files = e.dataTransfer.files;
+    showPicked();
+  }
+}
+function showPicked() {
+  const files = [...$('#mFile').files];
+  const info = $('#pickedInfo');
+  if (!files.length) { info.textContent = ''; return; }
+  const total = files.reduce((sum, f) => sum + f.size, 0);
+  const names = files.slice(0, 5).map((f) => f.name).join(', ') + (files.length > 5 ? ' 외 ' + (files.length - 5) + '개' : '');
+  info.textContent = '선택한 파일 ' + files.length + '개 (합계 ' + fmtSize(total) + '): ' + names;
+}
+
+// 여러 파일을 한 번에: 하나씩 차례로 올리고, 실패한 것만 모아서 알려줘.
+async function uploadMaterial(e) {
+  e.preventDefault();
+  const files = [...$('#mFile').files];
+  if (!files.length) return;
+  const date = $('#mDate').value;
+  const source = $('#mSource').value;
+  const titleInput = $('#mTitle').value.trim();
+  const desc = $('#mDesc').value.trim() || null;
+
+  const btn = $('#mBtn'); btn.disabled = true;
+  const failed = [];
+  let okCount = 0;
+
+  for (let i = 0; i < files.length; i++) {
+    const file = files[i];
+    btn.textContent = '올리는 중 (' + (i + 1) + '/' + files.length + ')';
+    const ext = (file.name.split('.').pop() || '').toLowerCase();
+    if (!ALLOWED_EXT.includes(ext)) { failed.push(file.name + ' (올릴 수 없는 형식)'); continue; }
+    if (file.size > MAX_MB * 1024 * 1024) { failed.push(file.name + ' (' + MAX_MB + 'MB 초과)'); continue; }
+
+    const base = file.name.replace(/\.[^.]*$/, '') || file.name;
+    // 제목을 비우면 파일 이름, 파일이 하나면 적은 제목 그대로, 여러 개면 "제목 · 파일이름"
+    const title = (!titleInput ? base : (files.length === 1 ? titleInput : titleInput + ' · ' + base)).slice(0, 100);
+
+    // 저장소 안에서는 안전한 영문 이름을 쓰고, 진짜 파일 이름은 목록 테이블에 따로 저장해.
+    const path = user.id + '/' + randomId() + '.' + ext;
+    const up = await db.storage.from(BUCKET).upload(path, file, { upsert: false });
+    if (up.error) { failed.push(file.name + ' (' + up.error.message + ')'); continue; }
+
+    const { error } = await db.from('materials').insert({
+      user_id: user.id, class_date: date, source, title, description: desc,
+      file_path: path, file_name: file.name, file_size: file.size
+    });
+    if (error) {
+      await db.storage.from(BUCKET).remove([path]); // 정보 저장에 실패하면 올린 파일도 되돌려
+      failed.push(file.name + ' (' + error.message + ')');
+      continue;
+    }
+    okCount++;
+  }
+
+  btn.disabled = false; btn.textContent = '올리기';
+  if (okCount) {
+    view = { kind: 'materials', source: 'all', date: null }; // 방금 올린 게 보이도록 전체로 이동
+    await loadMaterials();
+    renderMaterialsView(); // 양식도 깨끗하게 다시 만들어져
+  }
+  if (failed.length) alert(okCount + '개 올렸고, 올리지 못한 파일이 ' + failed.length + '개 있어:\n- ' + failed.join('\n- '));
+}
+
+async function downloadMaterial(m) {
+  const { data, error } = await db.storage.from(BUCKET).createSignedUrl(m.file_path, 60, { download: m.file_name });
+  if (error) { alert('다운로드 링크를 만들지 못했어: ' + error.message); return; }
+  const a = document.createElement('a');
+  a.href = data.signedUrl; a.rel = 'noopener';
+  document.body.append(a); a.click(); a.remove();
+}
+
+async function removeMaterial(m) {
+  if (!confirm('"' + m.title + '" 자료를 삭제할까?')) return;
+  const { error } = await db.from('materials').delete().eq('id', m.id);
+  if (error) { alert('삭제 실패: ' + error.message); return; }
+  await db.storage.from(BUCKET).remove([m.file_path]);
+  await loadMaterials();
+}
+
+// ====================================================
+//  게시판
+// ====================================================
+function renderPostsView() {
+  $('#view').replaceChildren(
+    h('div', { class: 'contenthead' },
+      h('h2', {}, '💬 게시판'),
+      h('button', { type: 'button', onclick: () => togglePanel('postPanel') }, '＋ 글쓰기')),
+    h('section', { class: 'card', id: 'postPanel', hidden: 'hidden' },
+      h('h2', { id: 'formTitle' }, '새 글 쓰기'),
+      h('form', { onsubmit: savePost },
+        h('input', { id: 'pTitle', placeholder: '제목', maxlength: '100', required: 'required' }),
+        h('textarea', { id: 'pBody', placeholder: '내용 (질문, 잡담, 공부한 내용 무엇이든)', rows: '5', maxlength: '5000', required: 'required' }),
+        h('div', { class: 'row' },
+          h('button', { type: 'submit', id: 'saveBtn' }, '올리기'),
+          h('button', { type: 'button', class: 'ghost', id: 'cancelBtn', onclick: cancelEdit }, '닫기')))),
+    h('div', { id: 'list' }));
+  renderList();
+}
+
+async function loadPosts() {
+  const { data, error } = await db.from('posts')
+    .select('id, title, body, created_at, user_id, profiles(nickname)')
+    .order('created_at', { ascending: false }).limit(100);
+  if (error) { alert('글을 불러오지 못했어: ' + error.message); return; }
+  posts = data || [];
+  renderSide();
+  renderList();
+}
+
+function renderList() {
+  const list = $('#list');
+  if (!list || view.kind !== 'posts') return;
+  if (!posts.length) { list.replaceChildren(h('div', { class: 'empty' }, '아직 글이 없어. 첫 글을 올려봐! ✨')); return; }
+  list.replaceChildren(...posts.map((p) => {
+    const mine = user && p.user_id === user.id;
+    const who = (p.profiles && p.profiles.nickname) || '알 수 없음';
+    return h('article', { class: 'card' },
+      h('h3', {}, p.title, isNew(p.created_at) && newDot()),
+      h('div', { class: 'meta' }, who + ' · ' + new Date(p.created_at).toLocaleString('ko-KR')),
+      h('div', { class: 'body' }, p.body),
+      mine && h('div', { class: 'row', style: 'margin-top:10px' },
+        h('button', { class: 'ghost', type: 'button', onclick: () => startEdit(p) }, '수정'),
+        h('button', { class: 'danger', type: 'button', onclick: () => removePost(p.id) }, '삭제')));
+  }));
+}
+
+function startEdit(p) {
+  editingId = p.id;
+  $('#postPanel').hidden = false;
+  $('#pTitle').value = p.title;
+  $('#pBody').value = p.body;
+  $('#formTitle').textContent = '글 수정';
+  $('#saveBtn').textContent = '수정 저장';
+  if ($('#postPanel').scrollIntoView) $('#postPanel').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function cancelEdit() {
+  editingId = null;
+  $('#pTitle').value = ''; $('#pBody').value = '';
+  $('#formTitle').textContent = '새 글 쓰기';
+  $('#saveBtn').textContent = '올리기';
+  $('#postPanel').hidden = true;
+}
+
+async function savePost(e) {
+  e.preventDefault();
+  const title = $('#pTitle').value.trim();
+  const body = $('#pBody').value.trim();
+  if (!title || !body) return;
+  const btn = $('#saveBtn'); btn.disabled = true;
+  let error;
+  if (editingId) {
+    ({ error } = await db.from('posts').update({ title, body }).eq('id', editingId));
+  } else {
+    ({ error } = await db.from('posts').insert({ title, body, user_id: user.id }));
+  }
+  btn.disabled = false;
+  if (error) { alert('저장 실패: ' + error.message); return; }
+  cancelEdit();
+  await loadPosts();
+}
+
+async function removePost(id) {
+  if (!confirm('이 글을 삭제할까?')) return;
+  const { error } = await db.from('posts').delete().eq('id', id);
+  if (error) { alert('삭제 실패: ' + error.message); return; }
+  if (editingId === id) cancelEdit();
+  await loadPosts();
+}
+
+start();
+</script>
+</body>
+</html>
